@@ -128,6 +128,29 @@
             </div>
         </section>
 
+        <section class="xmas-box bg-white overflow-hidden">
+            <button onclick="toggleHotelExport()" class="flex w-full items-center justify-between p-4 text-left">
+                <h2 class="font-black text-sm text-xmas-green">
+                    <i class="fa-solid fa-hotel mr-1 text-xmas-red"></i> 住宿資料
+                </h2>
+                <span class="flex items-center gap-1 text-xs font-black text-xmas-green">
+                    <span id="hotel-export-status">展開</span>
+                    <i id="hotel-export-arrow" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                </span>
+            </button>
+            <div id="hotel-export-content" class="hidden space-y-3 border-t-2 border-dashed border-gray-100 p-4">
+                <div class="flex justify-end">
+                    <button onclick="copyHotelText()" class="xmas-button bg-xmas-red hover:bg-red-800 text-white px-3 py-1.5 text-xs font-black flex items-center gap-1">
+                        <i class="fa-solid fa-copy"></i> 複製全部
+                    </button>
+                </div>
+                <textarea id="hotel-export-text" rows="12" readonly
+                    class="w-full xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
+                    aria-label="住宿資料"></textarea>
+                <p id="hotel-copy-status" class="hidden text-center text-[10px] font-bold"></p>
+            </div>
+        </section>
+
         <!-- 2. 下半部分：單日專屬 3-Step AI Workflow -->
         <div class="space-y-4">
             
@@ -382,6 +405,17 @@
             status.innerText = isOpening ? '收合' : '展開';
         };
 
+        window.toggleHotelExport = function() {
+            const content = document.getElementById('hotel-export-content');
+            const arrow = document.getElementById('hotel-export-arrow');
+            const status = document.getElementById('hotel-export-status');
+            const isOpening = content.classList.contains('hidden');
+
+            content.classList.toggle('hidden', !isOpening);
+            arrow.style.transform = isOpening ? 'rotate(180deg)' : 'rotate(0deg)';
+            status.innerText = isOpening ? '收合' : '展開';
+        };
+
         // 控制 JSON Code Block 的 Show More / Show Less 展開狀態
         window.toggleJsonCodeExpand = function() {
             const wrapper = document.getElementById('json-code-wrapper');
@@ -486,6 +520,36 @@
 
             setTimeout(() => status.classList.add('hidden'), 3000);
         };
+
+        function buildHotelText() {
+            return hotelDetails.map((hotel, index) => [
+                `Hotel ${index + 1}`,
+                hotel.name,
+                hotel.japanese_name,
+                `Stay: ${hotel.stay}`,
+                `Check-in: ${hotel.check_in}`,
+                `Check-out: ${hotel.check_out}`,
+                `Address: ${hotel.address}`
+            ].join('\n')).join('\n\n');
+        }
+
+        window.copyHotelText = async function() {
+            const status = document.getElementById('hotel-copy-status');
+
+            try {
+                await navigator.clipboard.writeText(buildHotelText());
+                status.textContent = '✓ 已複製全部住宿資料！';
+                status.className = 'text-center text-[10px] font-bold text-emerald-600';
+            } catch (error) {
+                console.error("Copy hotel error:", error);
+                status.textContent = '複製失敗，請手動選取上方文字。';
+                status.className = 'text-center text-[10px] font-bold text-xmas-red';
+            }
+
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        };
+
+        document.getElementById('hotel-export-text').value = buildHotelText();
 
         // 更新 UI 上的 Day 標籤文字
         function updateSelectedDayLabels() {
