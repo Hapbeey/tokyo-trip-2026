@@ -105,6 +105,29 @@
             </div>
         </section>
 
+        <section class="xmas-box bg-white overflow-hidden">
+            <button onclick="toggleItineraryExport()" class="flex w-full items-center justify-between p-4 text-left">
+                <h2 class="font-black text-sm text-xmas-green">
+                    <i class="fa-solid fa-file-lines mr-1 text-sky-600"></i> 純文字行程
+                </h2>
+                <span class="flex items-center gap-1 text-xs font-black text-xmas-green">
+                    <span id="itinerary-export-status">展開</span>
+                    <i id="itinerary-export-arrow" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                </span>
+            </button>
+            <div id="itinerary-export-content" class="hidden space-y-3 border-t-2 border-dashed border-gray-100 p-4">
+                <div class="flex justify-end">
+                    <button onclick="copyItineraryText()" class="xmas-button bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-black flex items-center gap-1">
+                        <i class="fa-solid fa-copy"></i> 複製全部
+                    </button>
+                </div>
+                <textarea id="itinerary-text" rows="10" readonly
+                    class="w-full xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
+                    aria-label="純文字行程"></textarea>
+                <p id="itinerary-copy-status" class="hidden text-center text-[10px] font-bold"></p>
+            </div>
+        </section>
+
         <!-- 2. 下半部分：單日專屬 3-Step AI Workflow -->
         <div class="space-y-4">
             
@@ -293,6 +316,17 @@
             8: "12/22 (二)"
         };
 
+        const dayLocationsMap = {
+            1: "東京",
+            2: "靜岡",
+            3: "靜岡",
+            4: "靜岡",
+            5: "東京",
+            6: "東京",
+            7: "東京",
+            8: "東京"
+        };
+
         const hotelDetails = [
             {
                 name: "Hotel Intergate Tokyo Kyobashi",
@@ -335,6 +369,17 @@
                 arrow.style.transform = 'rotate(0deg)';
                 statusText.innerText = '檢視當日行程';
             }
+        };
+
+        window.toggleItineraryExport = function() {
+            const content = document.getElementById('itinerary-export-content');
+            const arrow = document.getElementById('itinerary-export-arrow');
+            const status = document.getElementById('itinerary-export-status');
+            const isOpening = content.classList.contains('hidden');
+
+            content.classList.toggle('hidden', !isOpening);
+            arrow.style.transform = isOpening ? 'rotate(180deg)' : 'rotate(0deg)';
+            status.innerText = isOpening ? '收合' : '展開';
         };
 
         // 控制 JSON Code Block 的 Show More / Show Less 展開狀態
@@ -403,6 +448,45 @@
             downloadAnchor.remove();
         };
 
+        function buildItineraryText() {
+            const schedule = currentFirebaseData.schedule || {};
+
+            return Object.keys(dayLocationsMap).map(day => {
+                const items = [...(schedule[day] || [])].sort((a, b) => {
+                    if (a.time === '全日') return -1;
+                    if (b.time === '全日') return 1;
+                    return (a.time || '23:59').localeCompare(b.time || '23:59');
+                });
+                const itemLines = items.map(item => [
+                    item.time,
+                    item.title,
+                    String(item.desc || '').replace(/\s+/g, ' ').trim()
+                ].filter(Boolean).join(' '));
+
+                return [`Day ${day} ${dayLocationsMap[day]}`, ...itemLines].join('\n');
+            }).join('\n\n');
+        }
+
+        function updateItineraryText() {
+            document.getElementById('itinerary-text').value = buildItineraryText();
+        }
+
+        window.copyItineraryText = async function() {
+            const status = document.getElementById('itinerary-copy-status');
+
+            try {
+                await navigator.clipboard.writeText(buildItineraryText());
+                status.textContent = '✓ 已複製全部行程！';
+                status.className = 'text-center text-[10px] font-bold text-emerald-600';
+            } catch (error) {
+                console.error("Copy itinerary error:", error);
+                status.textContent = '複製失敗，請手動選取上方文字。';
+                status.className = 'text-center text-[10px] font-bold text-xmas-red';
+            }
+
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        };
+
         // 更新 UI 上的 Day 標籤文字
         function updateSelectedDayLabels() {
             const dateStr = dayDatesMap[activeDay] || "";
@@ -431,6 +515,7 @@
                 renderScheduleTabs();
                 renderScheduleContent();
                 updateSelectedDayLabels();
+                updateItineraryText();
             }, (error) => {
                 console.error("Sync error:", error);
                 syncStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i> 離線模式`;
