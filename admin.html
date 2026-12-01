@@ -64,7 +64,7 @@
     <header class="sticky top-0 z-40 bg-[#F9F6F0]/90 backdrop-blur-md border-b-2 border-xmas-green py-3 px-4 shadow-sm">
         <div class="max-w-md mx-auto flex justify-between items-center">
             <h1 class="font-black text-lg bg-xmas-green text-white px-3 py-1 rounded-xl shadow-sm rotate-[-1deg]">
-                ⚙️ 行程 AI 管理後台
+                ⚙️ 行程助手
             </h1>
             <div id="sync-status" class="text-xs font-bold text-gray-600 bg-white px-2.5 py-1 xmas-box-sm flex items-center">
                 <i class="fa-solid fa-cloud-arrow-up mr-1 text-xmas-green"></i> 連線中...
@@ -75,7 +75,7 @@
     <main class="max-w-md mx-auto px-4 mt-5 space-y-5">
         <nav class="grid grid-cols-3 gap-2" aria-label="後台功能分類">
             <button id="admin-tab-prompt" onclick="switchAdminPanel('prompt')" class="xmas-button bg-xmas-green px-2 py-2 text-xs font-black text-white">
-                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI 行程助手
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI 行程規劃
             </button>
             <button id="admin-tab-itinerary" onclick="switchAdminPanel('itinerary')" class="xmas-button bg-white px-2 py-2 text-xs font-black text-xmas-green">
                 <i class="fa-solid fa-route mr-1"></i> 行程資料
@@ -117,53 +117,37 @@
             </div>
         </section>
 
-        <section class="xmas-box bg-white overflow-hidden">
-            <button onclick="toggleItineraryExport()" class="flex w-full items-center justify-between p-4 text-left">
+        <section class="xmas-box bg-white p-4 space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-dashed border-gray-100 pb-2">
                 <h2 class="font-black text-sm text-xmas-green">
-                    <i class="fa-solid fa-file-lines mr-1 text-sky-600"></i> 純文字行程
+                    <i class="fa-solid fa-file-lines mr-1 text-sky-600"></i> 文字版
                 </h2>
-                <span class="flex items-center gap-1 text-xs font-black text-xmas-green">
-                    <span id="itinerary-export-status">展開</span>
-                    <i id="itinerary-export-arrow" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
-                </span>
-            </button>
-            <div id="itinerary-export-content" class="hidden space-y-3 border-t-2 border-dashed border-gray-100 p-4">
-                <div class="flex justify-end">
-                    <button onclick="copyItineraryText()" class="xmas-button bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-black flex items-center gap-1">
-                        <i class="fa-solid fa-copy"></i> 複製全部
-                    </button>
-                </div>
-                <textarea id="itinerary-text" rows="10" readonly
-                    class="w-full xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
-                    aria-label="純文字行程"></textarea>
-                <p id="itinerary-copy-status" class="hidden text-center text-[10px] font-bold"></p>
+                <button onclick="copyItineraryText()" class="xmas-button bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-black flex items-center gap-1">
+                    <i class="fa-solid fa-copy"></i> 複製全部
+                </button>
             </div>
+            <textarea id="itinerary-text" rows="1" readonly
+                class="w-full resize-none overflow-hidden xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
+                aria-label="文字版行程"></textarea>
+            <p id="itinerary-copy-status" class="hidden text-center text-[10px] font-bold"></p>
         </section>
         </div>
 
         <div id="admin-panel-hotel" class="hidden">
-        <section class="xmas-box bg-white overflow-hidden">
-            <button onclick="toggleHotelExport()" class="flex w-full items-center justify-between p-4 text-left">
-                <h2 class="font-black text-sm text-xmas-green">
-                    <i class="fa-solid fa-hotel mr-1 text-xmas-red"></i> 住宿資料
-                </h2>
-                <span class="flex items-center gap-1 text-xs font-black text-xmas-green">
-                    <span id="hotel-export-status">展開</span>
-                    <i id="hotel-export-arrow" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
-                </span>
-            </button>
-            <div id="hotel-export-content" class="hidden space-y-3 border-t-2 border-dashed border-gray-100 p-4">
-                <div class="flex justify-end">
+            <section class="xmas-box bg-white p-4 space-y-3">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-gray-100 pb-2">
+                    <h2 class="font-black text-sm text-xmas-green">
+                        <i class="fa-solid fa-hotel mr-1 text-xmas-red"></i> 住宿資料
+                    </h2>
                     <button onclick="copyHotelText()" class="xmas-button bg-xmas-red hover:bg-red-800 text-white px-3 py-1.5 text-xs font-black flex items-center gap-1">
                         <i class="fa-solid fa-copy"></i> 複製全部
                     </button>
                 </div>
-                <textarea id="hotel-export-text" rows="12" readonly
-                    class="w-full xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
+                <textarea id="hotel-export-text" rows="1" readonly
+                    class="w-full resize-none overflow-hidden xmas-box-sm bg-gray-50 p-3 font-mono text-xs leading-relaxed outline-none"
                     aria-label="住宿資料"></textarea>
                 <p id="hotel-copy-status" class="hidden text-center text-[10px] font-bold"></p>
-            </div>
-        </section>
+            </section>
         </div>
 
         <!-- 2. 下半部分：單日專屬 3-Step AI Workflow -->
@@ -254,23 +238,12 @@
                     </div>
                 </div>
                 
-                <p class="text-[11px] font-bold text-gray-600">匯入 AI 生成好的 JSON 檔案，或直接貼上 JSON 文字。系統會先比對預覽新增及編輯內容，確認後才同步至當日行程。</p>
-                
-                <label class="w-full xmas-button bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 font-black text-xs flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-file-import mr-1.5"></i> 選擇 JSON 檔案並預覽
-                    <input type="file" id="import-input" accept=".json" onchange="previewImportData(event)" class="hidden">
-                </label>
-
-                <div class="flex items-center gap-2 text-[10px] font-black text-gray-400">
-                    <span class="h-px flex-1 bg-emerald-200"></span>
-                    或貼上 JSON 文字
-                    <span class="h-px flex-1 bg-emerald-200"></span>
-                </div>
+                <p class="text-[11px] font-bold text-gray-600">貼上 AI 生成的 JSON 文字。系統會先比對預覽新增及編輯內容，確認後才同步至當日行程。</p>
 
                 <textarea id="import-json-text" rows="5" class="w-full xmas-box-sm p-2.5 font-mono text-[11px] leading-relaxed outline-none bg-white" placeholder='例如：{"new_items":{"1":[{"time":"14:00","title":"淺草寺"}]}}'></textarea>
 
                 <button onclick="previewImportText()" class="w-full xmas-button bg-sky-600 hover:bg-sky-700 text-white py-2.5 font-black text-xs flex items-center justify-center">
-                    <i class="fa-solid fa-code mr-1.5"></i> 預覽貼上的 JSON
+                    <i class="fa-solid fa-code mr-1.5"></i> 預覽
                 </button>
             </section>
         </div>
@@ -278,25 +251,24 @@
         <!-- 返回主頁按鈕 -->
         <div class="text-center pt-4">
             <a href="index.html" class="inline-flex items-center text-xs font-black text-xmas-green hover:underline bg-white px-3 py-1.5 xmas-box-sm">
-                <i class="fa-solid fa-arrow-left mr-1.5"></i> 返回遊客檢視主頁 (index.html)
+                <i class="fa-solid fa-arrow-left mr-1.5"></i> 返回主頁
             </a>
         </div>
 
     </main>
 
-    <!-- 預覽與確認 Modal (Pre-import Preview) -->
+    <!-- 行程變更預覽 Modal -->
     <div id="preview-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="xmas-box bg-white p-5 max-w-md w-full space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-black text-base text-xmas-green flex items-center gap-1.5">
-                    <i class="fa-solid fa-eye text-sky-600"></i> 行程變更預覽 (Pre-import Preview)
+                    <i class="fa-solid fa-eye text-sky-600"></i> 行程變更預覽
                 </h3>
-                <span id="modal-target-day-badge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">DAY 1 新增 / 編輯</span>
+                <span id="modal-target-day-badge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">DAY 1</span>
             </div>
             
             <p class="text-xs font-bold text-gray-600">
-                <span class="text-emerald-700 font-black">綠色為新增</span>，
-                <span class="text-amber-700 font-black">黃色為編輯</span>。確認後將一次過同步以下變更：
+                確認後將一次過同步以下變更：
             </p>
 
             <p id="preview-validation-error" class="hidden text-[11px] font-bold text-red-700 bg-red-50 border border-red-300 rounded-lg px-3 py-2"></p>
@@ -400,6 +372,11 @@
                     ? 'xmas-button bg-xmas-green px-2 py-2 text-xs font-black text-white'
                     : 'xmas-button bg-white px-2 py-2 text-xs font-black text-xmas-green';
             });
+
+            requestAnimationFrame(() => {
+                if (panel === 'itinerary') resizeTextAreaToContent(document.getElementById('itinerary-text'));
+                if (panel === 'hotel') resizeTextAreaToContent(document.getElementById('hotel-export-text'));
+            });
         };
 
         // 收合/展開 上方行程清單 Accordion 邏輯
@@ -417,28 +394,6 @@
                 arrow.style.transform = 'rotate(0deg)';
                 statusText.innerText = '檢視當日行程';
             }
-        };
-
-        window.toggleItineraryExport = function() {
-            const content = document.getElementById('itinerary-export-content');
-            const arrow = document.getElementById('itinerary-export-arrow');
-            const status = document.getElementById('itinerary-export-status');
-            const isOpening = content.classList.contains('hidden');
-
-            content.classList.toggle('hidden', !isOpening);
-            arrow.style.transform = isOpening ? 'rotate(180deg)' : 'rotate(0deg)';
-            status.innerText = isOpening ? '收合' : '展開';
-        };
-
-        window.toggleHotelExport = function() {
-            const content = document.getElementById('hotel-export-content');
-            const arrow = document.getElementById('hotel-export-arrow');
-            const status = document.getElementById('hotel-export-status');
-            const isOpening = content.classList.contains('hidden');
-
-            content.classList.toggle('hidden', !isOpening);
-            arrow.style.transform = isOpening ? 'rotate(180deg)' : 'rotate(0deg)';
-            status.innerText = isOpening ? '收合' : '展開';
         };
 
         // 控制 JSON Code Block 的 Show More / Show Less 展開狀態
@@ -527,7 +482,9 @@
         }
 
         function updateItineraryText() {
-            document.getElementById('itinerary-text').value = buildItineraryText();
+            const textArea = document.getElementById('itinerary-text');
+            textArea.value = buildItineraryText();
+            resizeTextAreaToContent(textArea);
         }
 
         window.copyItineraryText = async function() {
@@ -574,7 +531,14 @@
             setTimeout(() => status.classList.add('hidden'), 3000);
         };
 
-        document.getElementById('hotel-export-text').value = buildHotelText();
+        function resizeTextAreaToContent(textArea) {
+            textArea.style.height = 'auto';
+            textArea.style.height = `${textArea.scrollHeight}px`;
+        }
+
+        const hotelTextArea = document.getElementById('hotel-export-text');
+        hotelTextArea.value = buildHotelText();
+        resizeTextAreaToContent(hotelTextArea);
 
         // 更新 UI 上的 Day 標籤文字
         function updateSelectedDayLabels() {
@@ -584,7 +548,7 @@
             document.getElementById('prompt-day-label').innerText = `DAY ${activeDay}`;
             document.getElementById('prompt-btn-day-label').innerText = `DAY ${activeDay}`;
             document.getElementById('import-day-label').innerText = `DAY ${activeDay}`;
-            document.getElementById('modal-target-day-badge').innerText = `DAY ${activeDay} 新增 / 編輯`;
+            document.getElementById('modal-target-day-badge').innerText = `DAY ${activeDay}`;
             updateJsonCodeBlock();
         }
 
@@ -815,21 +779,7 @@ ${userText}
             });
         };
 
-        // Step 2: 預覽 JSON 檔內容 (只專注於當前選擇的 activeDay)
-        window.previewImportData = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                previewImportJSON(e.target.result, "JSON 檔案");
-            };
-            reader.onerror = function() {
-                alert("讀取 JSON 檔案失敗，請重新選擇檔案。");
-            };
-            reader.readAsText(file);
-        };
-
+        // Step 2: 預覽 JSON 文字 (只專注於當前選擇的 activeDay)
         window.previewImportText = function() {
             const jsonText = document.getElementById('import-json-text').value.trim();
             if (!jsonText) {
@@ -1176,7 +1126,6 @@ ${userText}
 
         window.closePreviewModal = function() {
             document.getElementById('preview-modal').classList.add('hidden');
-            document.getElementById('import-input').value = '';
             pendingChanges = [];
             previewEditingIndexes.clear();
             selectedPreviewIndexes.clear();
