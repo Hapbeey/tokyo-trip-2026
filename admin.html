@@ -96,22 +96,22 @@
                         <i class="fa-solid fa-calendar-days text-xmas-green"></i>
                         <span class="text-xs font-black text-xmas-green">選擇目標日期</span>
                     </div>
-                    <button onclick="toggleScheduleAccordion()" class="flex items-center gap-1 text-xs text-[#234E42] font-black hover:underline cursor-pointer">
-                        <span id="accordion-status-text">檢視當日行程</span>
-                        <i id="accordion-arrow" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                    <button onclick="toggleScheduleAccordion(this)" class="flex items-center gap-1 text-xs text-[#234E42] font-black hover:underline cursor-pointer">
+                        <span id="accordion-status-text" data-accordion-status>檢視當日行程</span>
+                        <i id="accordion-arrow" data-accordion-arrow class="fa-solid fa-chevron-down transition-transform duration-300"></i>
                     </button>
                 </div>
 
                 <!-- 日期橫向切換按鈕 DAY 1 - 8 -->
-                <div id="day-tabs" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <div id="day-tabs" data-day-tabs class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                     <!-- 動態生成 DAY 1 - 8 -->
                 </div>
             </div>
 
             <!-- (B) 收合內容區域 (預設隱藏 hidden, Expand 嗰陣先顯示詳細行程列表) -->
-            <div id="schedule-accordion-content" class="hidden p-4 space-y-3 bg-white border-t border-dashed border-gray-200">
+            <div id="schedule-accordion-content" data-schedule-accordion-content class="hidden p-4 space-y-3 bg-white border-t border-dashed border-gray-200">
                 <!-- 當日行程卡片容器 -->
-                <div id="day-content" class="space-y-3">
+                <div id="day-content" data-day-content class="space-y-3">
                     <!-- 動態載入當日行程 -->
                 </div>
             </div>
@@ -152,6 +152,24 @@
 
         <!-- 2. 下半部分：單日專屬 3-Step AI Workflow -->
         <div id="admin-panel-prompt" class="space-y-4">
+            <section class="xmas-box bg-white overflow-hidden space-y-0">
+                <div class="p-3 bg-gradient-to-r from-xmas-lightGreen to-white border-b-2 border-xmas-green">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-xmas-green"></i>
+                            <span class="text-xs font-black text-xmas-green">選擇目標日期</span>
+                        </div>
+                        <button onclick="toggleScheduleAccordion(this)" class="flex items-center gap-1 text-xs text-[#234E42] font-black hover:underline cursor-pointer">
+                            <span data-accordion-status>檢視當日行程</span>
+                            <i data-accordion-arrow class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                        </button>
+                    </div>
+                    <div data-day-tabs class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+                </div>
+                <div data-schedule-accordion-content class="hidden p-4 space-y-3 bg-white border-t border-dashed border-gray-200">
+                    <div data-day-content class="space-y-3"></div>
+                </div>
+            </section>
             
             <!-- 當前選擇日期提示 -->
             <div class="flex items-center justify-between px-1">
@@ -380,10 +398,11 @@
         };
 
         // 收合/展開 上方行程清單 Accordion 邏輯
-        window.toggleScheduleAccordion = function() {
-            const content = document.getElementById('schedule-accordion-content');
-            const arrow = document.getElementById('accordion-arrow');
-            const statusText = document.getElementById('accordion-status-text');
+        window.toggleScheduleAccordion = function(button) {
+            const section = button.closest('section');
+            const content = section.querySelector('[data-schedule-accordion-content]');
+            const arrow = section.querySelector('[data-accordion-arrow]');
+            const statusText = section.querySelector('[data-accordion-status]');
             
             if (content.classList.contains('hidden')) {
                 content.classList.remove('hidden');
@@ -617,9 +636,6 @@
 
         // 渲染 DAY 1 - DAY 8 按鈕
         function renderScheduleTabs() {
-            const container = document.getElementById('day-tabs');
-            container.innerHTML = '';
-            
             const dates = [
                 { day: 1, location: "東京", date: "12/15 (二)" },
                 { day: 2, location: "靜岡", date: "12/16 (三)" },
@@ -631,29 +647,31 @@
                 { day: 8, location: "東京", date: "12/22 (二)" },
             ];
 
-            dates.forEach(d => {
-                const isSelected = activeDay === d.day;
-                const isShizuoka = [2, 3, 4].includes(d.day);
-                const btn = document.createElement('button');
-                btn.className = `xmas-button px-3.5 py-2 rounded-xl text-center whitespace-nowrap transition ${isSelected ? (isShizuoka ? 'bg-emerald-600 text-white' : 'bg-xmas-green text-white') : (isShizuoka ? 'bg-emerald-50 text-emerald-900' : 'bg-white text-gray-800')}`;
-                btn.innerHTML = `
-                    <div class="text-[10px] font-bold opacity-80">DAY ${d.day}</div>
-                    <div class="text-xs font-black my-0.5">${d.location}</div>
-                    <div class="font-black text-sm">${d.date}</div>
-                `;
-                btn.onclick = () => {
-                    activeDay = d.day;
-                    renderScheduleTabs();
-                    renderScheduleContent();
-                    updateSelectedDayLabels();
-                };
-                container.appendChild(btn);
+            document.querySelectorAll('[data-day-tabs]').forEach(container => {
+                container.innerHTML = '';
+                dates.forEach(d => {
+                    const isSelected = activeDay === d.day;
+                    const isShizuoka = [2, 3, 4].includes(d.day);
+                    const btn = document.createElement('button');
+                    btn.className = `xmas-button px-3.5 py-2 rounded-xl text-center whitespace-nowrap transition ${isSelected ? (isShizuoka ? 'bg-emerald-600 text-white' : 'bg-xmas-green text-white') : (isShizuoka ? 'bg-emerald-50 text-emerald-900' : 'bg-white text-gray-800')}`;
+                    btn.innerHTML = `
+                        <div class="text-[10px] font-bold opacity-80">DAY ${d.day}</div>
+                        <div class="text-xs font-black my-0.5">${d.location}</div>
+                        <div class="font-black text-sm">${d.date}</div>
+                    `;
+                    btn.onclick = () => {
+                        activeDay = d.day;
+                        renderScheduleTabs();
+                        renderScheduleContent();
+                        updateSelectedDayLabels();
+                    };
+                    container.appendChild(btn);
+                });
             });
         }
 
         // 渲染當日行程卡片
         function renderScheduleContent() {
-            const container = document.getElementById('day-content');
             let items = (currentFirebaseData.schedule && currentFirebaseData.schedule[activeDay]) || [];
             
             items.sort((a, b) => {
@@ -705,7 +723,9 @@
                 });
             }
             html += `</div>`;
-            container.innerHTML = html;
+            document.querySelectorAll('[data-day-content]').forEach(container => {
+                container.innerHTML = html;
+            });
         }
 
         // Step 1: 複製該單日專屬的 AI Prompt
